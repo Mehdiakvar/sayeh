@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>گزارش امنیتی سایه — 127.0.0.1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+:root{--ink:#1e293b;--mut:#64748b;--line:#e2e8f0;--bg:#f8fafc;
+--crit:#dc2626;--high:#ea580c;--med:#d97706;--low:#2563eb;--info:#64748b;
+--ok:#16a34a;}
+*{box-sizing:border-box}
+body{font-family:Vazirmatn,Tahoma,'Iranian Sans',sans-serif;background:var(--bg);
+color:var(--ink);margin:0;direction:rtl;line-height:1.9;font-size:14px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+header.hero{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;
+border-radius:16px;padding:28px 26px;margin-bottom:22px}
+header.hero h1{margin:0 0 6px;font-size:22px}
+header.hero .sub{color:#cbd5e1;font-size:13px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+padding:3px 12px;border-radius:99px;font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;
+padding:20px 22px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 14px;padding-right:12px;border-right:4px solid #1e3a5f}
+h3{font-size:15px;margin:16px 0 8px}
+.verdict{border-radius:14px;padding:18px 20px;margin-bottom:18px;font-size:15px;font-weight:600}
+.verdict.bad{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.verdict.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.verdict.good{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.toprow{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
+.score-box{flex:0 0 190px;text-align:center;background:#fff;border:1px solid var(--line);
+border-radius:14px;padding:16px}
+.ring{width:110px;height:110px;border-radius:50%;margin:0 auto 8px;display:flex;
+align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.counts{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.count{border-radius:10px;padding:10px 14px;color:#fff;font-weight:600;font-size:13px}
+.count small{display:block;font-weight:400;opacity:.9;font-size:11px}
+.c-CRITICAL{background:var(--crit)}.c-HIGH{background:var(--high)}
+.c-MEDIUM{background:var(--med)}.c-LOW{background:var(--low)}.c-INFO{background:var(--info)}
+.path{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.path .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.path .head b{font-size:14px}
+.badge{padding:2px 14px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.b-VERIFIED{background:var(--crit)}.b-FEASIBLE{background:var(--high)}
+.b-BLOCKED{background:var(--ok)}.b-NA{background:var(--info)}
+.chain{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.step{background:#f1f5f9;border:1px solid var(--line);border-radius:8px;
+padding:3px 10px;font-size:12px}
+.arrow{color:var(--mut);font-size:12px}
+.path .rec{background:#f0fdf4;border:1px dashed #86efac;border-radius:8px;
+padding:8px 12px;font-size:13px;margin-top:8px}
+.path .det{font-size:12px;color:var(--mut);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:right;vertical-align:top}
+th{background:#f1f5f9;font-size:12px}
+tr:nth-child(even) td{background:#fafbfc}
+details.finding{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;
+background:#fff;overflow:hidden}
+details.finding summary{cursor:pointer;padding:10px 14px;font-weight:600;
+display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none}
+details.finding summary::-webkit-details-marker{display:none}
+details.finding .body{padding:4px 16px 14px;border-top:1px solid var(--line)}
+.sev{width:10px;height:10px;border-radius:50%;display:inline-block}
+.s-CRITICAL{background:var(--crit)}.s-HIGH{background:var(--high)}
+.s-MEDIUM{background:var(--med)}.s-LOW{background:var(--low)}.s-INFO{background:var(--info)}
+.evidence{background:#0f172a;color:#a5f3fc;border-radius:8px;padding:10px 14px;
+font-family:monospace;font-size:12px;direction:ltr;text-align:left;white-space:pre-wrap;
+word-break:break-all;margin:8px 0}
+.fix{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:13px}
+.fix b{color:#1d4ed8}
+.cve a{color:#1d4ed8;font-family:monospace;direction:ltr;display:inline-block}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px}
+.pledge{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:10px;
+padding:10px 16px;font-size:13px;margin-top:14px}
+.partial{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;
+padding:10px 16px;font-size:13px;margin-bottom:16px}
+ul.clean{margin:6px 0;padding-right:20px}
+@media print{.card,.path{break-inside:avoid}}
+</style>
+</head>
+<body><div class="wrap">
+
+<header class="hero">
+<h1>گزارش ممیزی امنیتی «سایه»</h1>
+<div class="sub">شبیه‌سازی مهاجم سیاه‌جعبه — آیا می‌شود به پیشخوان وردپرس رسید؟</div>
+<div class="meta">
+<span>هدف: 127.0.0.1</span>
+<span>تاریخ: 21 آذر 1405</span>
+<span>حالت: fast</span>
+<span>مدت اسکن: 5.3 ثانیه</span>
+<span>تعداد درخواست: 1064</span>
+</div>
+</header><div class="verdict bad">حکم نهایی: مهاجم می‌تواند به پیشخوان دسترسی پیدا کند — 3 مسیر اثبات‌شده وجود دارد: مسیر رمز عبور (بروت‌فورس)، مسیر افشای اعتبارنامه‌ها، مسیر ابزار مدیریت دیتابیس</div>
+<div class="toprow">
+<div class="score-box"><div class="ring" style="background:conic-gradient(#dc2626 0.0deg,#e2e8f0 0deg)"><span style="background:#fff;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#dc2626">0</span></div><div>امتیاز امنیت از ۱۰۰</div></div>
+<div class="counts">
+<div class="count c-CRITICAL"><small>بحرانی</small>5</div>
+<div class="count c-HIGH"><small>بالا</small>6</div>
+<div class="count c-MEDIUM"><small>متوسط</small>3</div>
+<div class="count c-LOW"><small>کم</small>6</div>
+<div class="count c-INFO"><small>اطلاعاتی</small>1</div>
+</div>
+</div><div class="card"><h2>نقشه مسیرهای حمله به پیشخوان</h2>
+<div class="path">
+<div class="head"><b>P1 — مسیر رمز عبور (بروت‌فورس)</b><span class="badge b-VERIFIED">اثبات‌شده</span></div>
+<div style="font-size:13px;margin-top:6px">حدس رمز از طریق فرم ورود — رایج‌ترین مسیر ورود مهاجم به پیشخوان.</div>
+<div class="chain"><span class="step">1. شناسایی نام کاربری: admin</span><span class="arrow">◄</span><span class="step">2. دروازه ورود: wp-login.php</span><span class="arrow">◄</span><span class="step">3. بدون لاک‌اوت</span><span class="arrow">◄</span><span class="step">4. رمز حدس زده شد: admin</span><span class="arrow">◄</span><span class="step">5. سطح دسترسی: مدیر کل (admin)</span></div>
+<div class="rec"><b>اصلاح:</b> رمز را با یک راندوم قوی عوض کنید (۱۶+ کاراکتر)، ۲FA فعال کنید، لاک‌اوت و کپچا را روشن کنید.</div>
+
+</div>
+<div class="path">
+<div class="head"><b>P2 — مسیر آسیب‌پذیری افزونه/قالب</b><span class="badge b-FEASIBLE">ممکن (زنجیره باز)</span></div>
+<div style="font-size:13px;margin-top:6px">نسخه‌های کشف‌شده، CVEهای ثبت‌شده‌ای دارند که مستقیماً به تصاحب حساب یا اجرای کد منجر می‌شوند. سایه طبق منشور اکسپلویت واقعی اجرا نکرد؛ مهاجم واقعی اجرا می‌کند.</div>
+<div class="chain"><span class="step">1. کشف افزونه «wp-file-manager» نسخه 6.0</span><span class="arrow">◄</span><span class="step">2. تطبیق با دیتابیس CVE → WP File Manager &lt;= 6.8 - Unauthenticated Arbitrary File Upload to RCE (CVE-2020-25213)</span></div>
+<div class="rec"><b>اصلاح:</b> همه موارد زیر را فوراً بروزرسانی یا حذف کنید؛ قبل از تحویل، هر افزونه‌ای که استفاده نمی‌شود را کاملاً پاک کنید (نه فقط غیرفعال).</div>
+<div class="det">• افزونه wp-file-manager@6.0: WP File Manager &lt;= 6.8 - Unauthenticated Arbitrary File Upload to RCE</div>
+</div>
+<div class="path">
+<div class="head"><b>P3 — مسیر افشای اعتبارنامه‌ها</b><span class="badge b-VERIFIED">اثبات‌شده</span></div>
+<div style="font-size:13px;margin-top:6px">فایل حاوی رازهای سایت (رمز دیتابیس/Salt) از وب قابل خواندن است. خواندنش توسط سایه اثبات شد؛ استفاده از آن برای نفوذ، طبق منشور انجام نشد.</div>
+<div class="chain"><span class="step">1. پروب مسیرهای بکاپ/حساس</span><span class="arrow">◄</span><span class="step">2. پیدا شدن: wp-config.php.bak، backup.zip</span></div>
+<div class="rec"><b>اصلاح:</b> فایل‌ها را فوراً حذف و رازها (رمز DB و Saltها) را عوض کنید؛ مسیرهای بکاپ را از وب‌روت خارج کنید.</div>
+
+</div>
+<div class="path">
+<div class="head"><b>P4 — مسیر محیط موازی (staging)</b><span class="badge b-BLOCKED">مسدود</span></div>
+<div style="font-size:13px;margin-top:6px">هیچ نسخه موازی قابل مشاهده‌ای روی سابدامین‌ها و مسیرهای رایج پیدا نشد.</div>
+<div class="chain"><span class="step">1. بررسی سابدامین‌ها و مسیرهای staging → هیچ</span></div>
+<div class="rec"><b>اصلاح:</b> نگه دارید؛ دقت کنید بعد از تحویل هم نسخه دمویی جا نگذارید.</div>
+
+</div>
+<div class="path">
+<div class="head"><b>P5 — مسیر ثبت‌نام کاربر</b><span class="badge b-FEASIBLE">ممکن (زنجیره باز)</span></div>
+<div style="font-size:13px;margin-top:6px">ثبت‌نام باز، به مهاجم حساب سطح‌پایین می‌دهد.</div>
+<div class="chain"><span class="step">1. فرم ثبت‌نام باز است</span><span class="arrow">◄</span><span class="step">2. حساب با نقش مشترک ساخته می‌شود</span><span class="arrow">◄</span><span class="step">3. در ترکیب با آسیب‌پذیری‌های کشف‌شده → ارتقای نقش محتمل</span></div>
+<div class="rec"><b>اصلاح:</b> ثبت‌نام را ببندید؛ تا بسته نشود، نقش پیش‌فرض Subscriber و بدون هیچ دسترسی بماند.</div>
+
+</div>
+<div class="path">
+<div class="head"><b>P6 — مسیر ابزار مدیریت دیتابیس</b><span class="badge b-VERIFIED">اثبات‌شده</span></div>
+<div style="font-size:13px;margin-top:6px">phpMyAdmin/Adminer باز است و رمز دیتابیس هم لو رفته — این دو با هم یعنی ورود به دیتابیس و ریست رمز ادمین وردپرس. زنجیره کامل و باز است.</div>
+<div class="chain"><span class="step">1. افشای wp-config (رمز دیتابیس)</span><span class="arrow">◄</span><span class="step">2. ابزار مدیریت دیتابیس در دسترس: phpmyadmin/</span><span class="arrow">◄</span><span class="step">3. ورود با اعتبارنامه لو رفته → تغییر جدول wp_users</span></div>
+<div class="rec"><b>اصلاح:</b> فوراً: حذف فایل‌های بکاپ + تغییر رمز دیتابیس + قفل‌کردن phpMyAdmin با IP/رمز دوم.</div>
+
+</div>
+<div class="path">
+<div class="head"><b>P7 — مسیر فایل آپلودی مشکوک</b><span class="badge b-FEASIBLE">ممکن (زنجیره باز)</span></div>
+<div style="font-size:13px;margin-top:6px">در فهرست uploads فایل PHP دیده می‌شود. اجرای PHP در uploads بررسی‌ی‌نشده باقی مانده (تست اجرا نیاز به آپلود دارد که منشور سایه ممنوع کرد).</div>
+<div class="chain"><span class="step">1. Directory Listing باز</span><span class="arrow">◄</span><span class="step">2. فایل‌های PHP: shell.php</span></div>
+<div class="rec"><b>اصلاح:</b> فایل‌ها را بررسی/حذف کنید و اجرای PHP در uploads را قطعی ببندید.</div>
+
+</div></div><div class="card"><h2>یافته‌های امنیتی (به ترتیب شدت)</h2>
+<details class="finding">
+<summary><span class="sev s-CRITICAL"></span>
+[بحرانی] فایل PHP در پوشه uploads دیده شد!
+<span style="color:var(--mut);font-size:12px;font-weight:400">نفوذ بالقوه</span></summary>
+<div class="body">
+<p>پوشه uploads نباید فایل PHP داشته باشد. یا وب‌شل قبلاً آپلود شده، یا فایل تستی رها شده. اگر اجرای PHP در این پوشه باز باشد، این یعنی درِ اجرای کد arbitrary برای مهاجم.</p>
+<div class="evidence">فایل‌ها: shell.php</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>۱) فایل‌ها را بررسی و حذف کنید (اگر وب‌شل است، کل سایت را تمیزکاری کنید). ۲) اجرای PHP در uploads را با .htaccess ببندید:<br>&lt;FilesMatch "\.(php|phtml|php5)$"&gt;<br>  Require all denied<br>&lt;/FilesMatch&gt;</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-CRITICAL"></span>
+[بحرانی] بکاپ فایل پیکربندی وردپرس: wp-config.php.bak
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای فایل</span></summary>
+<div class="body">
+<p>این فایل همه رازهای سایت را دارد: نام و رمز دیتابیس، کلیدهای Salt (ابزار جعل کوکی ورود) و پیشوند جدول. پیدا شدنش یعنی مهاجم عملاً کلید خانه را برداشته.</p>
+<div class="evidence">&lt;?php
+define('DB_NAME', '***ماسک‌شده***');
+define('DB_USER', '***ماسک‌شده***');
+define('DB_PASSWORD', '***ماسک‌شده***');
+define('DB_HOST', '***ماسک‌شده***');
+define('AUTH_KEY', '***ماسک‌شده***');
+define('SECURE_AUTH_KEY', '***ماسک‌شده***');
+$table_prefix = 'wp_';</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>فایل را فوراً از وب‌روت حذف کنید (یا خارج از public_html نگه دارید). قاعده کلی: هیچ بکاپی داخل پوشه‌ای که وب سرو می‌کند نماند.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-CRITICAL"></span>
+[بحرانی] بکاپ فشرده سایت: backup.zip
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای فایل</span></summary>
+<div class="body">
+<p>آرشیو zip که معمولاً wp-config و دیتابیس را هم دارد؛ کل جعبه‌ابزار مهاجم یک‌جا.</p>
+<div class="evidence">PK00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>همان — حذف فایل و نظم دادن به فرایند بکاپ (UpdraftPlus با مسیر خارج از وب).</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-CRITICAL"></span>
+[بحرانی] آسیب‌پذیری افزونه «wp-file-manager» نسخه 6.0
+<span style="color:var(--mut);font-size:12px;font-weight:400">آسیب‌پذیری شناخته‌شده</span></summary>
+<div class="body">
+<p>WP File Manager &lt;= 6.8 - Unauthenticated Arbitrary File Upload to RCE. Unauthenticated attackers could upload arbitrary PHP files resulting in remote code execution and full site takeover. | امتیاز CVSS: 9.8</p>
+<div class="evidence">نسخه نصب‌شده: 6.0 در بازه آسیب‌پذیر (آغاز تا 6.8) | نسخه‌های وصله‌شده: Update to version 6.9 or newer</div>
+<div class="cve">مرجع: <a href="https://nvd.nist.gov/vuln/detail/CVE-2020-25213">CVE-2020-25213</a></div>
+<div class="fix"><b>راهکار اصلاح:</b><br>فوری بروزرسانی افزونه «wp-file-manager» به آخرین نسخه؛ توصیه سازنده: Update to version 6.9 or newer</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-CRITICAL"></span>
+[بحرانی] رمز عبور حدس زده شد! (کاربر: admin)
+<span style="color:var(--mut);font-size:12px;font-weight:400">دروازه ورود</span></summary>
+<div class="body">
+<p>ورود با یکی از رمزهای رایج دیکشنری سایه موفق شد. سطح دسترسی به دست‌آمده: مدیر کل (admin). مهاجم واقعی همین‌جا کارش تمام است؛ سایه طبق منشور، فقط اثبات کرد و بلافاصله خارج شد و هیچ تغییری نداد.</p>
+<div class="evidence">نام کاربری: admin | رمز (ماسک‌شده): ad*** (طول: 9) | سطح دسترسی: مدیر کل (admin) | تلاش شماره: 8</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>فوراً رمز این کاربر را با یک رمز تصادفی قوی (۱۶+ کاراکتر) عوض کنید، ۲FA را فعال کنید و لاک‌اوت ورود را روشن بگذارید. رمزهای تکراری بین سایت‌های دیگر مشتری را هم عوض کنید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-HIGH"></span>
+[بالا] نسخه هسته قدیمی است (6.4.3 &lt; 7.2)
+<span style="color:var(--mut);font-size:12px;font-weight:400">هسته</span></summary>
+<div class="body">
+<p>نسخه هسته پشت آخرین نسخه رسمی است؛ هر CVE منتشرشده برای نسخه‌های میانی، مستقیماً در سایت شما قابل استفاده است.</p>
+<div class="evidence">نسخه سایت: 6.4.3 (readme.html) | آخرین نسخه: 7.2</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>بروزرسانی هسته از پیشخوان → بروزرسانی‌ها. قبل از تحویل حتماً انجام شود.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-HIGH"></span>
+[بالا] شناسایی نام کاربری از 3 بردار ممکن است
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای اطلاعات</span></summary>
+<div class="body">
+<p>نیمی از رمزِ بروت‌فورس، دانستن نام کاربری است. مهاجم حالا دقیقاً می‌داند کدام نام‌ها واقعی‌اند و لیست رمز را متمرکز می‌کند.</p>
+<div class="evidence">نام‌های کشف‌شده:
+  admin  ←  ?author=N، فید RSS، پیام خطای ورود</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>افزونه‌ای نصب کنید که همه بردارها را ببندد (مثلاً محدودسازی REST و بستن author scan با فیلتر rewrite در .htaccess):<br>RewriteCond %{QUERY_STRING} author=\d [NC]<br>RewriteRule ^ - [F,L]<br>و در تنظیمات افزونه امنیتی، گزینه «Disable user enumeration» را فعال کنید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-HIGH"></span>
+[بالا] xmlrpc.php فعال است — تقویت بروت‌فورس اثبات شد
+<span style="color:var(--mut);font-size:12px;font-weight:400">دروازه ورود</span></summary>
+<div class="body">
+<p>فایل xmlrpc.php فعال است و مهاجم بدون دیدن صفحه ورود، با آن احراز هویت می‌کند. آزمون بی‌خطر ما اثبات کرد system.multicall جواب می‌دهد: در «یک» درخواست HTTP می‌توان صدها رمز را امتحان کرد؛ قفل‌های ورود مبتنی بر فرم را دور می‌زند و لاگ معمولی هم ندارد. متد pingback.ping هم باز است (ابزار سوءاستفاده برای DDoS بازتابی و SSRF).</p>
+<div class="evidence">متدهای قابل‌فراخوانی: 6 | پاسخ multicall آزمونی: ۵ fault در یک درخواست</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>در .htaccess ریشه:<br>&lt;Files xmlrpc.php&gt;<br>  Require all denied<br>&lt;/Files&gt;<br>یا در nginx:<br>location = /xmlrpc.php { deny all; return 403; }<br>اگر افزونه‌ای مثل Jetpack لازمش دارد، فقط همان متدها را باز بگذارید (فیلتر xmlrpc_methods).</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-HIGH"></span>
+[بالا] هیچ قفلی روی تلاش‌های ورود دیده نشد
+<span style="color:var(--mut);font-size:12px;font-weight:400">دروازه ورود</span></summary>
+<div class="body">
+<p>۴ تلاش ورود ناموفق ما هیچ بلوک، کپچا یا محدودیتی فعال نکرد. یعنی مهاجم می‌تواند بی‌وقفه رمز امتحان کند و با multicall پیکان دیجیتال بزند.</p>
+<div class="evidence">۴ تلاش شکست‌خورده بدون هیچ واکنشی (بلوک/کپچا) انجام شد</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>افزونه لاک‌اوت نصب کنید (Limit Login Attempts Reloaded یا Wordfence) و کپچا/turnstile را در فرم ورود فعال کنید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-HIGH"></span>
+[بالا] گزارش خطای دیباگ: wp-content/debug.log
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای فایل</span></summary>
+<div class="body">
+<p>مسیرهای داخلی سرور (path disclosure)، گاهی کوئری‌ها و داده حساس در stack traceها نشت می‌کند.</p>
+<div class="evidence">[04-Jan-2026 09:12:33 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function in
+/home/demoUser/public_html/wp-content/themes/hello-elementor/functions.php on line 42
+[04-Jan-2026 09:13:01 UTC] WordPress database error Table 'wpdemo_db.wp_options' doesn't exist for query
+SELECT * FROM wp_o</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>در wp-config.php: define('WP_DEBUG_LOG', false); و فایل debug.log موجود را حذف کنید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-HIGH"></span>
+[بالا] آسیب‌پذیری افزونه «contact-form-7» نسخه 5.9.9
+<span style="color:var(--mut);font-size:12px;font-weight:400">آسیب‌پذیری شناخته‌شده</span></summary>
+<div class="body">
+<p>Contact Form 7 &lt; 5.9.9.1 - Reflected XSS (demo record). Demo second vuln for matching test. | امتیاز CVSS: 6.1</p>
+<div class="evidence">نسخه نصب‌شده: 5.9.9 در بازه آسیب‌پذیر (5.0 تا 5.9.9) | نسخه‌های وصله‌شده: Update to 5.9.9.1+</div>
+<div class="cve">مرجع: <a href="https://nvd.nist.gov/vuln/detail/CVE-2099-99999">CVE-2099-99999</a></div>
+<div class="fix"><b>راهکار اصلاح:</b><br>فوری بروزرسانی افزونه «contact-form-7» به آخرین نسخه؛ توصیه سازنده: Update to 5.9.9.1+</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-MEDIUM"></span>
+[متوسط] ثبت‌نام کاربر جدید باز است
+<span style="color:var(--mut);font-size:12px;font-weight:400">دروازه ورود</span></summary>
+<div class="body">
+<p>هر کس می‌تواند حساب بسازد (معمولاً با نقش مشترک). این «پایه ورود» مهاجم است: به محتوای مخصوص اعضا و APIهای داخلی دسترسی پیدا می‌کند و اگر افزونه‌ای با باگ سطح‌دسترسی داشته باشد، از همین نقش ارتقا می‌گیرد.</p>
+<div class="evidence">فرم ثبت‌نام در wp-login.php?action=register یا wp-signup.php فعال است</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>تنها اگر واقعاً لازم است باز بماند: نقش پیش‌فرض را Subscriber نگه دارید و ثبت‌نام را با کپچا قفل کنید. در غیر این صورت در تنظیمات → همگانی خاموشش کنید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-MEDIUM"></span>
+[متوسط] فهرست‌کردن پوشه uploads باز است
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای اطلاعات</span></summary>
+<div class="body">
+<p>Directory Listing فعال است؛ فایل‌های آپلودی مشتری‌ها (رسانه، فاکتور، فرم‌ها) برای مهاجم قابل مرور است.</p>
+<div class="evidence">GET /wp-content/uploads/ → فهرست فایل‌ها</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>در .htaccess ریشه یا پوشه uploads: Options -Indexes</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-MEDIUM"></span>
+[متوسط] رابط phpMyAdmin: phpmyadmin/
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای فایل</span></summary>
+<div class="body">
+<p>این فایل نباید از وب قابل خواندن باشد؛ افشایش اطلاعات مهاجم را کامل می‌کند.</p>
+<div class="evidence">&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;phpMyAdmin 4.9.7&lt;/title&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;phpMyAdmin&lt;/h1&gt;&lt;form&gt;server=1&amp;token=xyz &lt;input name="pma_username"&gt;&lt;input name="pma_password"&gt;
+&lt;/form&gt;&lt;/body&gt;&lt;/html&gt;</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>فایل را حذف کنید یا دسترسی وب به آن را ببندید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-LOW"></span>
+[کم] افشای نوع/نسخه وب‌سرور
+<span style="color:var(--mut);font-size:12px;font-weight:400">زیرساخت</span></summary>
+<div class="body">
+<p>هدر Server مقدار «BaseHTTP/0.6 Python/3.12.16, Apache/2.4.41 (Ubuntu)» را لو می‌دهد. مهاجم با این اطلاعات حملات مختص وب‌سرور را کوتاه‌لیست می‌کند.</p>
+<div class="evidence">Server: BaseHTTP/0.6 Python/3.12.16, Apache/2.4.41 (Ubuntu)</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>در nginx: server_tokens off؛ در Apache/LiteSpeed: ServerTokens Prod و ServerSignature Off</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-LOW"></span>
+[کم] افشای نسخه PHP
+<span style="color:var(--mut);font-size:12px;font-weight:400">زیرساخت</span></summary>
+<div class="body">
+<p>هدر X-Powered-By نسخه PHP (8.1.2) را لو می‌دهد.</p>
+<div class="evidence">X-Powered-By: PHP/8.1.2-1ubuntu2.20</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>در php.ini: expose_php = Off</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-LOW"></span>
+[کم] فایل readme.html در دسترس است
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای اطلاعات</span></summary>
+<div class="body">
+<p>شماره نسخه وردپرس را افشا می‌کند؛ مهاجم را از حدس زدن بی‌نیاز می‌کند.</p>
+<div class="evidence">https://127.0.0.1/readme.html → نسخه 6.4.3</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>فایل readme.html را از ریشه هاست حذف کنید (بعد از هر بروزرسانی دوباره می‌آید؛ با دستور cron حذفش کنید).</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-LOW"></span>
+[کم] robots.txt مسیرهای حساس را لو می‌دهد
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای اطلاعات</span></summary>
+<div class="body">
+<p>فایل robots.txt فهرستی از مسیرهای «ممنوع» را به مهاجم نشان می‌دهد؛ این فایل قراردادی است نه محافظ.</p>
+<div class="evidence">/wp-admin/</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>مسیرهای واقعاً حساس را از robots حذف و با احراز هویت/دسترسی IP محافظت کنید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-LOW"></span>
+[کم] هدرهای امنیتی ارسال نمی‌شوند
+<span style="color:var(--mut);font-size:12px;font-weight:400">سخت‌سازی</span></summary>
+<div class="body">
+<p>هدرهای غایب: x-content-type-options, x-frame-options, referrer-policy, content-security-policy. به‌تنهایی حکم تعیین‌کننده ندارند ولی سپرهای شناخته‌شده در برابر XSS، clickjacking و downgrade هستند.</p>
+<div class="evidence">غایب: x-content-type-options, x-frame-options, referrer-policy, content-security-policy</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>در .htaccess:<br>Header always set X-Content-Type-Options "nosniff"<br>Header always set X-Frame-Options "SAMEORIGIN"<br>Header always set Referrer-Policy "strict-origin-when-cross-origin"<br>Header always set Strict-Transport-Security "max-age=31536000" (فقط با HTTPS پایدار)</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-LOW"></span>
+[کم] فایل readme هسته: readme.html
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای فایل</span></summary>
+<div class="body">
+<p>شماره نسخه وردپرس را لو می‌دهد.</p>
+<div class="evidence">&lt;html&gt;&lt;body&gt;&lt;h1&gt;WordPress&lt;/h1&gt;&lt;p&gt;Version 6.4.3&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>readme.html را حذف کنید.</div>
+</div>
+</details>
+<details class="finding">
+<summary><span class="sev s-INFO"></span>
+[اطلاعاتی] فرم بازیابی رمز: wp-login.php?action=lostpassword
+<span style="color:var(--mut);font-size:12px;font-weight:400">افشای فایل</span></summary>
+<div class="body">
+<p>این فایل نباید از وب قابل خواندن باشد؛ افشایش اطلاعات مهاجم را کامل می‌کند.</p>
+<div class="evidence">&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;ورود&lt;/title&gt;&lt;/head&gt;&lt;body&gt;
+&lt;form name="loginform" id="loginform" action="/wp-login.php" method="post"&gt;
+&lt;input type="text" name="log" id="user_login"&gt;
+&lt;input type="password" name="pwd" id="user_pass"&gt;
+&lt;input type="submit" name="wp-submit" id="wp-submit" value="Log In"</div>
+
+<div class="fix"><b>راهکار اصلاح:</b><br>فایل را حذف کنید یا دسترسی وب به آن را ببندید.</div>
+</div>
+</details></div><div class="card"><h2>جزئیات جمع‌آوری اطلاعات</h2><h3>نسخه‌ها و زیرساخت</h3><table><tr><th>مورد</th><th>مقدار</th></tr><tr><td>نسخه هسته وردپرس</td><td>6.4.3 (از readme.html)</td></tr><tr><td>آخرین نسخه رسمی</td><td>7.2</td></tr><tr><td>وب‌سرور</td><td>BaseHTTP/0.6 Python/3.12.16, Apache/2.4.41 (Ubuntu)</td></tr><tr><td>نسخه PHP (لو رفته)</td><td>8.1.2</td></tr><tr><td>WAF/CDN</td><td>مشاهده نشد</td></tr><tr><td>TLS</td><td>-</td></tr><tr><td>هدرهای امنیتی غایب</td><td>x-content-type-options، x-frame-options، referrer-policy، content-security-policy</td></tr></table><h3>کاربران کشف‌شده از بیرون</h3><table><tr><th>نام کاربری</th><th>بردارهای افشا</th></tr><tr><td>admin</td><td>?author=N، فید RSS، پیام خطای ورود</td></tr></table><h3>وضعیت دروازه‌های ورود</h3><table><tr><th>گزینه</th><th>وضعیت</th></tr><tr><td>wp-login.php</td><td>در دسترس</td></tr><tr><td>xmlrpc.php</td><td>فعال — multicall اثبات‌شده</td></tr><tr><td>قفل تلاش ورود (لاک‌اوت)</td><td>غیرفعال</td></tr><tr><td>ثبت‌نام کاربر</td><td>باز است</td></tr><tr><td>افشای نام کاربری با پیام خطای ورود</td><td>ممکن</td></tr><tr><td>Directory Listing در uploads</td><td>باز است</td></tr><tr><td>افزونه‌های امنیتی نصب‌شده</td><td>هیچ دیده نشد</td></tr><tr><td>بروت‌فورس سایه</td><td>موفق — کاربر admin سطح مدیر کل (admin)</td></tr></table><h3>افزونه‌های قابل مشاهده از بیرون (3)</h3><table><tr><th>اسلاگ</th><th>نسخه</th><th>روش کشف</th><th>CVE تطبیقی</th></tr><tr><td>contact-form-7</td><td>5.9.9</td><td>readme.txt</td><td>1 مورد</td></tr><tr><td>elementor</td><td>3.25.0</td><td>readme.txt</td><td>-</td></tr><tr><td>wp-file-manager</td><td>6.0</td><td>readme.txt</td><td>1 مورد</td></tr></table><h3>قالب‌ها</h3><table><tr><th>اسلاگ</th><th>نسخه</th></tr><tr><td>astra</td><td>4.8.7</td></tr><tr><td>hello-elementor</td><td>3.0.1</td></tr></table><h3>فایل‌های حساس در دسترس</h3><table><tr><th>مسیر</th><th>شدت</th></tr><tr><td dir='ltr'>wp-config.php.bak</td><td>بحرانی</td></tr><tr><td dir='ltr'>backup.zip</td><td>بحرانی</td></tr><tr><td dir='ltr'>wp-content/debug.log</td><td>بالا</td></tr><tr><td dir='ltr'>phpmyadmin/</td><td>متوسط</td></tr><tr><td dir='ltr'>readme.html</td><td>کم</td></tr><tr><td dir='ltr'>wp-login.php?action=lostpassword</td><td>اطلاعاتی</td></tr></table></div>
+<div class="pledge"><b>منشور بدون ردپای سایه در این اسکن رعیت شد:</b>
+هیچ فایلی آپلود نشد، هیچ داده‌ای تغییر نکرد، هیچ حسابی ساخته نشد، ورودِ موفق فقط برای اثبات انجام شد و
+بلافاصله خارج شدیم؛ همه اثبات‌ها با کمترین داده ممکن (ماسک‌شده) ثبت شده‌اند.
+این گزارش فقط برای مالک سایت تهیه شده است.</div>
+
+<footer>سایه (Sayeh) — ابزار ممیزی پیش از تحویل وردپرس | تاریخ گزارش: 21 آذر 1405 |
+ساعت: 2026-12-12 16:41:48 | حاکمیت داده: تمام بررسی‌ها از بیرون و بدون هیچ دسترسی اولیه انجام شد.</footer>
+</div></body></html>
